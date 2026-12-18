@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "faro_m0",
+  "tick_hz": 60,
+  "last_tick": 1200,
+  "checkpoint_after_tick": 600,
+  "initial": {
+    "has_key": false,
+    "door_open": false,
+    "light_on": false
+  },
+  "inputs": [
+    [
+      1,
+      "open"
+    ],
+    [
+      60,
+      "take_key"
+    ],
+    [
+      60,
+      "open"
+    ],
+    [
+      61,
+      "open"
+    ],
+    [
+      601,
+      "ignite"
+    ],
+    [
+      602,
+      "ignite"
+    ]
+  ],
+  "expected_events": [
+    [
+      1,
+      "locked"
+    ],
+    [
+      60,
+      "key_taken"
+    ],
+    [
+      60,
+      "door_opened"
+    ],
+    [
+      601,
+      "light_on"
+    ]
+  ],
+  "expected_checkpoint": {
+    "tick": 600,
+    "next_input": 4,
+    "has_key": true,
+    "door_open": true,
+    "light_on": false
+  },
+  "expected_final": {
+    "tick": 1200,
+    "next_input": 6,
+    "has_key": true,
+    "door_open": true,
+    "light_on": true
+  }
+}
