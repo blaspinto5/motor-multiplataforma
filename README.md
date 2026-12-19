@@ -1,5 +1,9 @@
 # Motor multiplataforma
 
+[Arquitectura de integración y proyecciones](03_INTEGRACION.md) · [Editor](index.html) · [Atlas jugable](mundo.html) · [Pruebas](verificar-vado.cjs)
+
+Ejecuta `node verificar-vado.cjs` con Node 24 desde la raíz para comprobar 84 semillas y cuatro escenarios de correo y construcción. La prueba usa un navegador simulado. El laboratorio WebGL sigue separado del núcleo nativo.
+
 **Diseño técnico · revisión 2 · 18 de diciembre de 2026**  
 **Estado del motor** — núcleo en diseño. Ya hay un prototipo independiente y dos experimentos locales. Falta integrar el motor y validar las plataformas. El siguiente trabajo es **M0.1**, una simulación sin ventana.
 
