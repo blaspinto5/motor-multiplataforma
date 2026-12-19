@@ -2,9 +2,13 @@
 
 **Corte del 18 de diciembre de 2026.** Fase de especificación. El primer hito está pendiente. Esta guía corresponde al motor independiente, no al repositorio de Los Sellos del Vado.
 
+[Mundo voxel, construcción progresiva y NPC](02_VADO.md) · [Prototipo de construcción en C++20](https://github.com/blaspinto5/vado-construccion/tree/b8de7dd) · [Escenario del convoy y la aldea](https://github.com/blaspinto5/los-sellos-del-vado/blob/main/CONVOY-Y-ALDEA.md)
+
+El módulo externo pasó 28 comprobaciones en Linux con GCC 14.2, con y sin optimización. Para reproducirlas, pasar una ruta nueva de guardado al ejecutable de pruebas. Los ensayos [memoria.cpp](memoria.cpp) y [comparar.py](comparar.py) miden estructuras y despacho por separado. Los resultados de referencia están en 02_VADO.md. Ninguno completa M0.1 ni demuestra rendimiento de la IA integrada.
+
 ## Encargo listo para copiar
 
-> Lee README.md, CONTINUIDAD.md, faro_m0.json y 01_Arquitectura_y_plataformas.md en la revisión actual. Compara el árbol y las pruebas con lo documentado. Si M0.1 sigue pendiente, implementa el núcleo C++20 sin ventana y el caso del faro definidos aquí. Usa CMake y CTest, conserva el juego 0.4.8, trabaja sin SDK privados y entrega instrucciones reproducibles, resultados reales, cambios, limitaciones y siguiente hito. Si M0.1 ya existe, reproduce sus pruebas antes de decidir qué falta. Evita sustituir trabajo más reciente por esta fotografía inicial.
+> Lee README.md, CONTINUIDAD.md, faro_m0.json, 01_Arquitectura_y_plataformas.md y 02_VADO.md en la revisión actual. Compara el árbol y las pruebas con lo documentado. Si M0.1 sigue pendiente, implementa el núcleo C++20 sin ventana y el caso del faro definidos aquí. Usa CMake y CTest, conserva el juego 0.4.8, trabaja sin SDK privados y entrega instrucciones reproducibles, resultados reales, cambios, limitaciones y siguiente hito. Si M0.1 ya existe, reproduce sus pruebas antes de decidir qué falta. Evita sustituir trabajo más reciente por esta fotografía inicial.
 
 ## 1. Situación que recibe la siguiente IA
 
