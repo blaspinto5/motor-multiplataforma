@@ -1,7 +1,9 @@
 # Motor multiplataforma
 
-**Diseño técnico · revisión 1 · 18 de diciembre de 2026**  
-**Estado del motor** — especificación inicial. Aún no hay ejecutable, compilación nativa ni plataforma validada. El siguiente trabajo es **M0.1**, una simulación sin ventana.
+**Diseño técnico · revisión 2 · 18 de diciembre de 2026**  
+**Estado del motor** — núcleo en diseño. Ya hay un prototipo independiente y dos experimentos locales. Falta integrar el motor y validar las plataformas. El siguiente trabajo es **M0.1**, una simulación sin ventana.
+
+[Mundo voxel, construcción progresiva y NPC](02_VADO.md) · [Prototipo de construcción en C++20](https://github.com/blaspinto5/vado-construccion/tree/b8de7dd) · [Escenario del convoy y la aldea](https://github.com/blaspinto5/los-sellos-del-vado/blob/main/CONVOY-Y-ALDEA.md)
 
 [Continuar con otra IA](CONTINUIDAD.md) · [Caso de prueba del faro](faro_m0.json) · [Plataformas y fuentes](01_Arquitectura_y_plataformas.md)
 
