@@ -1,6 +1,10 @@
 # Motor multiplataforma
 
-**Cordillera · Nueva demo local** · [Descargar para Chrome](https://github.com/blaspinto5/motor-multiplataforma/raw/refs/heads/main/cordillera.html) · [Manual y paisajes chilenos](CORDILLERA.md) · [Pruebas](verificar-cordillera.cjs)
+**Impacto · [Descargar la batalla para Chrome](https://github.com/blaspinto5/motor-multiplataforma/raw/refs/heads/main/VADO-Impacto.html)** · [Manual técnico y límites](IMPACTO.md) · [Regresión y medición](verificar-impacto.cjs)
+
+Laboratorio WebGL 2 con derribos en cadena, recuperación y caché de mallas. La prueba de CPU con 72 soldados se describe en el manual. Queda pendiente medir GPU y arranque en dispositivos reales.
+
+**Cordillera · Versión de comparación** · [Descargar para Chrome](https://github.com/blaspinto5/motor-multiplataforma/raw/refs/heads/main/cordillera.html) · [Manual y paisajes chilenos](CORDILLERA.md) · [Pruebas](verificar-cordillera.cjs)
 
 Abre el HTML descargado con WebGL 2. Elige la obra del puente en La Araucanía o la Batalla del Paso con 72 soldados iniciales y 24 refuerzos. Pulsa M para revisar los controles.
 
