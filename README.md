@@ -1,5 +1,9 @@
 # Motor multiplataforma
 
+**Azahar HD · 20 de diciembre de 2026** · [Manual técnico y controles](04_AZAHAR_HD.md) · [Demo local](azahar.html) · [Regresión en Node](verificar-azahar.cjs)
+
+Para probar el patio en tercera persona, descarga `azahar.html` y ábrelo con WebGL 2. Ejecuta `node verificar-azahar.cjs` para validar cinco semillas, puertas, combate y perfiles con el navegador simulado. El editor y el atlas anteriores conservan sus propias pruebas.
+
 [Arquitectura de integración y proyecciones](03_INTEGRACION.md) · [Editor](index.html) · [Atlas jugable](mundo.html) · [Pruebas](verificar-vado.cjs)
 
 Ejecuta `node verificar-vado.cjs` con Node 24 desde la raíz para comprobar 84 semillas y cuatro escenarios de correo y construcción. La prueba usa un navegador simulado. El laboratorio WebGL sigue separado del núcleo nativo.
