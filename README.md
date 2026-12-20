@@ -1,5 +1,9 @@
 # Motor multiplataforma
 
+**Cordillera · Nueva demo local** · [Descargar para Chrome](https://github.com/blaspinto5/motor-multiplataforma/raw/refs/heads/main/cordillera.html) · [Manual y paisajes chilenos](CORDILLERA.md) · [Pruebas](verificar-cordillera.cjs)
+
+Abre el HTML descargado con WebGL 2. Elige la obra del puente en La Araucanía o la Batalla del Paso con 72 soldados iniciales y 24 refuerzos. Pulsa M para revisar los controles.
+
 **Azahar HD · 20 de diciembre de 2026** · [Manual técnico y controles](04_AZAHAR_HD.md) · [Demo local](azahar.html) · [Regresión en Node](verificar-azahar.cjs)
 
 Para probar el patio en tercera persona, descarga `azahar.html` y ábrelo con WebGL 2. Ejecuta `node verificar-azahar.cjs` para validar cinco semillas, puertas, combate y perfiles con el navegador simulado. El editor y el atlas anteriores conservan sus propias pruebas.
