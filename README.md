@@ -1,5 +1,11 @@
 # Motor multiplataforma
 
+**VADO V6 · [Descargar el launcher local](https://github.com/blaspinto5/motor-multiplataforma/raw/refs/heads/main/VADO-V6-Local.html)** · [Ver el archivo](VADO-V6-Local.html)
+
+Guarda el HTML y ábrelo en Chrome o Edge. Elige Duelo, Batalla del Paso o Campo 3D. Funciona sin conexión y sin servidor local. Las vistas 3D requieren WebGL 2.
+
+En Duelo, pulsa Azul o Rojo para elegir espada o estoque. Usa las flechas para moverte, J y K para atacar, B para cubrirte y Q para esquivar. En Batalla del Paso, elige el arma de cada bando antes de iniciar.
+
 **Impacto · [Descargar la batalla para Chrome](https://github.com/blaspinto5/motor-multiplataforma/raw/refs/heads/main/VADO-Impacto.html)** · [Manual técnico y límites](IMPACTO.md) · [Regresión y medición](verificar-impacto.cjs)
 
 Laboratorio WebGL 2 con derribos en cadena, recuperación y caché de mallas. La prueba de CPU con 72 soldados se describe en el manual. Queda pendiente medir GPU y arranque en dispositivos reales.
