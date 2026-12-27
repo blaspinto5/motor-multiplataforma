@@ -1,5 +1,15 @@
 # Motor multiplataforma
 
+## Qué laboratorio abrir
+
+| Objetivo | Archivo local | Qué comprobar |
+|---|---|---|
+| Probar controles y armas | [VADO V6](VADO-V6-Local.html) | En Duelo, alterna espada y estoque. Comprueba ataque, cobertura y esquiva antes de pasar a Batalla del Paso. |
+| Observar una caída en cadena | [Impacto](VADO-Impacto.html) | Sigue al primer soldado golpeado y al que recibe el impacto secundario. Anota si ambos se recuperan. |
+| Comparar el paisaje | [Cordillera](cordillera.html) | Conserva la misma cámara y resolución al comparar dos ejecuciones. |
+
+Descarga los HTML antes de abrirlos. Para registrar una prueba incluye la revisión, el navegador, el dispositivo y el resultado esperado y observado. Separa el tiempo de preparación en CPU de la duración del cuadro en el navegador. El [ensayo de Impacto](verificar-impacto.cjs) simula WebGL y deja pendiente la medición de GPU en hardware real. Consulta los [límites del ensayo](IMPACTO.md).
+
 **VADO V6 · [Descargar el launcher local](https://github.com/blaspinto5/motor-multiplataforma/raw/refs/heads/main/VADO-V6-Local.html)** · [Ver el archivo](VADO-V6-Local.html)
 
 Guarda el HTML y ábrelo en Chrome o Edge. Elige Duelo, Batalla del Paso o Campo 3D. Funciona sin conexión y sin servidor local. Las vistas 3D requieren WebGL 2.
