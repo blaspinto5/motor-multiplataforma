@@ -4,7 +4,42 @@
 
 Rengar Studio combina un núcleo de simulación en C++20 con laboratorios web de combate, construcción y paisaje. El objetivo inmediato es estabilizar los contactos y conseguir que distintas frecuencias de dibujo reproduzcan la misma simulación.
 
-## Ver la demo en un minuto
+## VADO 3D · Legiones del Estuario
+
+[Descargar la batalla para Windows](https://github.com/blaspinto5/motor-multiplataforma/raw/refs/heads/main/VADO-Legiones.html) · [Código de la demo](VADO-Legiones.html) · [Prueba automática](verificar-legiones.cjs)
+
+Guarda el HTML y ábrelo directamente en Chrome o Edge con WebGL 2. Funciona sin servidor, instalación ni parche. Empieza con **1.024 soldados**, resolución Normal y cámara General. Pulsa **Iniciar batalla**. Los dos ejércitos combaten automáticamente. El primer contacto llega aproximadamente a los tres segundos simulados.
+
+| Control | Acción |
+|---|---|
+| C | Cambia entre General, Frente, Soldado y Táctica |
+| Arrastrar y rueda | Girar y acercar la cámara |
+| WASD | Desplazar la cámara libre. En Soldado se sigue a una unidad |
+| Espacio, R | Pausar o continuar, reiniciar |
+| H, F | Abrir la ayuda, ocultar o recuperar la interfaz |
+| Botón de velocidad | Alternar 1×, 2×, 0,25× y 0,5× |
+| CSV | Descargar las muestras antes de reiniciar o cambiar el total |
+
+### Qué mide esta escena
+
+La demo prueba dibujo por instancias, dos niveles de detalle de la infantería, animación por vértices, estandartes y partículas. Una cuadrícula localiza vecinos para separar tropas y elegir objetivos. La simulación JavaScript avanza en pasos de 1/60 s y limita la recuperación de tiempo a 12 pasos por cuadro. Los impactos aplican retroceso y algunos provocan derribos temporales. El combate emplea reglas simplificadas. La validación del solucionador nativo de Foundation sigue siendo independiente.
+
+Para comparar cargas, conserva la ventana, cámara, resolución y velocidad. Repite con 256, 1.024, 2.048 y 4.096 tropas. Descarga cada CSV antes de cambiar la carga. Compara los primeros diez segundos simulados (hasta el paso 600) y registra GPU, navegador y resolución. Los archivos incluyen el paso al final de cada muestra, los supervivientes, la cámara (0 a 3 en el orden de la tabla), los triángulos enviados y los conteos acumulados de impactos y derribos.
+
+- **FPS y P95** resumen intervalos entre cuadros en ventanas de aproximadamente un segundo real. El 95 % de los intervalos queda en el P95 o por debajo. Menos milisegundos indican mayor fluidez.
+- **Sim.** es el coste medio de CPU de los pasos por cuadro. El panel no mide directamente el tiempo de GPU. Si el reloj simulado se atrasa a 1×, baja la carga o la resolución.
+- **Repetición**. Cada reinicio restaura la semilla 17. Gana el último ejército en pie o el que conserve más unidades al cumplirse 120 segundos simulados.
+
+Ejecuta `node verificar-legiones.cjs` desde la raíz con Node 24. El ensayo simula el navegador y las llamadas gráficas, comprueba posiciones finitas y supervivientes, y repite el paso 400 para comparar contadores. Resultados de referencia de la simulación en Linux, sin medición de rendimiento en Windows.
+
+| Tropas | Pasos hasta terminar | Impactos | Derribos temporales | Fiordo / Brasa al final |
+|---:|---:|---:|---:|---:|
+| 256 | 879 | 967 | 160 | 0 / 24 |
+| 1.024 | 1.700 | 4.077 | 612 | 7 / 0 |
+| 2.048 | 1.696 | 7.949 | 1.159 | 80 / 0 |
+| 4.096 | 2.471 | 16.242 | 2.465 | 44 / 0 |
+
+## Ver Valle y los laboratorios anteriores
 
 1. Extrae el ZIP completo. Abre [Rengar87.html](Rengar87.html) desde el disco en Chrome o Edge. En GitHub descarga el archivo antes de abrirlo.
 2. Reproduce **Valle del Molino**. Es una grabación incluida en el HTML, generada a partir de la simulación C++. Pulsa el botón de reproducción para iniciar el video.
