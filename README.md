@@ -4,6 +4,29 @@
 
 Rengar Studio combina un núcleo de simulación en C++20 con laboratorios web de combate, construcción y paisaje. El objetivo inmediato es estabilizar los contactos y conseguir que distintas frecuencias de dibujo reproduzcan la misma simulación.
 
+## Legiones II · Prueba de rendimiento y cámara de cine
+
+[Descargar Legiones II para Windows](https://github.com/blaspinto5/motor-multiplataforma/raw/refs/heads/main/VADO-Legiones-II.html) · [Ver código](VADO-Legiones-II.html) · [Verificador](verificar-legiones-II.cjs)
+
+Abre el HTML descargado en Chrome o Edge. Pulsa **T** o **Cine** para iniciar un recorrido automático. Usa **C** para salir del recorrido y seleccionar una vista. El modo **Auto** busca mantener 60 FPS ajustando la resolución interna entre el 56 % y el 100 % por eje. El resultado depende del equipo.
+
+El renderizador descarta soldados fuera del campo visual, elige entre tres mallas según la distancia y evita redibujar la escena inmóvil en pausa. El terreno usa texturas procedurales, iluminación direccional y niebla. La infantería cercana tiene escudos redondos, capas, detalles de armadura y partículas en los derribos. Las reglas de combate siguen en JavaScript.
+
+### Comparar con la primera versión
+
+Usa 4.096 soldados, la misma ventana, resolución **Normal**, velocidad 1× y cámara General en ambas versiones. Mantén la pestaña activa y guarda el CSV después de 15 segundos. La versión II añade el número de soldados dentro de la cámara y el último tiempo de GPU disponible en milisegundos, muestreado cada diez cuadros cuando WebGL 2 proporciona temporización. Un campo vacío indica que falta la medida. La cámara Cine usa el número 4. Prueba Auto por separado.
+
+| Ensayo con 4.096 soldados | Legiones | Legiones II |
+|---|---:|---:|
+| Triángulos enviados, cámara General, paso 1 | 435.713 | 127.138 |
+| Triángulos enviados, cámara Soldado, paso 226 | 598.163 | 75.616 |
+| Mediana de dibujo en software, General | 42,55 ms | 23,70 ms |
+| Mediana de dibujo en software, Soldado | 27,69 ms | 14,85 ms |
+
+Las medianas corresponden a un ensayo local en Linux con Mesa y OpenGL ES a 1.100 × 620. Se reprodujeron las mallas y shaders del paso 226, incluyendo carga de buffers y sincronización, en nueve pasadas tras dos de calentamiento. Estos tiempos excluyen la simulación, la interfaz y el navegador. El rendimiento de Windows debe medirse en el equipo de destino.
+
+Ejecuta `node verificar-legiones-II.cjs` con Node 24 para comprobar las cuatro cargas, la pausa, el recorrido automático y la respuesta de Auto ante intervalos de cuadro simulados. Los resultados finales de las cuatro batallas coincidieron con los de la versión original.
+
 ## VADO 3D · Legiones del Estuario
 
 [Descargar la batalla para Windows](https://github.com/blaspinto5/motor-multiplataforma/raw/refs/heads/main/VADO-Legiones.html) · [Código de la demo](VADO-Legiones.html) · [Prueba automática](verificar-legiones.cjs)
