@@ -1,4 +1,14 @@
-# Continuidad para otra IA · Motor multiplataforma
+# Continuidad de Rengar Studio
+
+## Revisión del 1 de enero de 2027
+
+Comienza por el [README](README.md) y reproduce las pruebas desde la raíz. Aplica el [parche de Foundation](Foundation-0.8.7.patch) una vez en una copia limpia siguiendo el README. Foundation 0.8.7 ya contiene el núcleo y el ejecutable rs. Conserva el formato de las trazas existentes. El [verificador del Faro](verificar-faro.py) cubre repetición, restauración y orden. Para cerrar M0.1 falta demostrar el contrato completo de lotes y guardados inválidos y registrar la evidencia.
+
+Antes de integrar la GPU, convierte el [ensayo de vistas](Foundation-0.8.7.patch#L38) en una interfaz de lectura estable. Comprueba los identificadores y la orientación tras una restauración. Repite las comparaciones de 240 pasos a las tres frecuencias y registra cualquier divergencia.
+
+## Archivo histórico
+
+El encargo, los comandos y las casillas que siguen corresponden a diciembre. Se conservan para consultar los criterios originales.
 
 **Corte del 18 de diciembre de 2026.** Fase de especificación. El primer hito está pendiente. Esta guía corresponde al motor independiente, no al repositorio de Los Sellos del Vado.
 
