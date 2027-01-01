@@ -1,0 +1,227 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VADO · Legiones del Estuario</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f9efda;background:linear-gradient(#608caa,#ffdbac 58%,#978e6a);font:14px system-ui;overflow:hidden}canvas{display:block;width:100vw;height:100dvh;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+body:after{content:"";position:fixed;inset:0;background:linear-gradient(#0a151dbb,transparent 22%,transparent 66%,#05131cda);pointer-events:none}
+header,footer,aside,section,dialog,#status{position:fixed;z-index:1}header,footer{display:flex;align-items:center;justify-content:space-between;left:3%;right:3%}header{top:22px}footer{bottom:26px;gap:10px;flex-wrap:wrap}
+h1{margin:0;font:32px Georgia;letter-spacing:5px}small,label{font:600 10px system-ui;letter-spacing:2px;color:#f6d398}section{top:25px;left:50%;transform:translateX(-50%);text-align:center;width:min(380px,42vw);text-shadow:0 1px 4px #111}
+section div{display:flex;justify-content:space-between;align-items:center;font:18px Georgia}b{font:600 16px system-ui;font-variant-numeric:tabular-nums}i{display:block;height:5px;background:#f17f53;margin:9px 0;border-radius:4px;overflow:hidden}em{display:block;background:#62d0ec;width:50%;height:100%}
+aside{top:110px;right:3%;border-left:2px solid #deb670;background:#0c1c24dc;padding:13px 16px;line-height:1.85;font:13px/1.8 monospace;white-space:pre}
+button,select{font:600 13px system-ui;padding:12px 15px;border:1px solid #ffffff35;border-radius:5px;color:inherit;background:#132731ed;cursor:pointer}button:hover,select:hover{border-color:#ebc17d}#go{background:#efc382;color:#122732;min-width:130px}#status{left:3%;bottom:92px;text-shadow:0 2px 4px #000;font:24px Georgia;pointer-events:none}
+dialog{background:#102630;color:#fbeeda;border:1px solid #c8a878;border-radius:8px;width:min(470px,93vw);line-height:1.65}dialog::backdrop{background:#07131ab0}h2{font:28px Georgia;margin:0}#err{position:fixed;inset:22% 8% auto;background:#122732;color:white;padding:24px;z-index:4;white-space:pre-wrap}
+@media(max-width:820px){h1{font-size:20px}header small,section span{display:none}section{top:20px;width:36vw}button,select{padding:9px 7px;font-size:12px}footer{bottom:12px;gap:4px}#status{bottom:108px;font-size:18px}aside{top:82px;font-size:11px;padding:6px}#go{min-width:100px}}
+</style>
+<canvas id="view"></canvas><header><div><h1>VADO</h1><small>LEGIONES DEL ESTUARIO</small></div><button id="help">Controles · H</button></header>
+<section><div><b id="blue"></b><span>Fiordo</span> ⚔ <span>Brasa</span><b id="red"></b></div><i><em id="ratio"></em></i><small id="clock">00:00</small></section>
+<aside id="stats"></aside><div id="status">Despliegue · El paso del río</div>
+<footer><div><button id="go">Iniciar batalla</button> <button id="reset">Reiniciar</button> <button id="speed">1×</button></div>
+<div><label for="size">TROPAS </label><select id="size" aria-label="Tropas totales"><option>256</option><option selected>1024</option><option>2048</option><option>4096</option></select>
+<select id="quality" aria-label="Resolución"><option value=".65">Ligera</option><option value="1" selected>Normal</option><option value="1.5">Alta</option></select>
+<button id="cam">Cámara · General</button> <button id="info">Datos</button> <button id="save">CSV</button></div></footer>
+<dialog id="guide"><h2>Legiones del Estuario</h2><p>Elige el total de soldados y pulsa Iniciar. Cada ejército recibe la mitad. Gana quien elimina al rival o conserva más efectivos a los 120 segundos simulados.</p><p>Arrastra para girar, usa la rueda para acercarte y WASD para recorrer el terreno. C cambia la cámara. Espacio pausa, R reinicia y F oculta la interfaz. H muestra esta guía.</p><p>La resolución cambia el tamaño del dibujo. Cambiar tropas reinicia la batalla con la misma semilla. CSV descarga una muestra por segundo real mientras se combate. La simulación usa pasos de 1/60 s y puede ralentizarse con carga alta.</p><p>Prueba web de Rengar Studio · WebGL 2. Los contactos son una aproximación para multitudes en JavaScript. El núcleo C++ se valida por separado.</p><button id="close">Volver</button></dialog>
+<div hidden id="err"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),canvas=$('view');
+function fail(s){$('err').hidden=false;$('err').textContent='VADO · Problema al iniciar\n'+s+'\nAbre el archivo descargado en Chrome o Edge con aceleración gráfica y WebGL 2. Recarga con Ctrl + R.'}
+window.onerror=(s,u,l)=>fail(s+' · línea '+l);
+canvas.onwebglcontextlost=()=>fail('Se perdió el contexto gráfico.');
+const gl=canvas.getContext('webgl2',{alpha:true,antialias:true});
+if(!gl)throw Error('WebGL 2 no disponible');
+const {sin,cos,sqrt,abs,min,max,floor,PI,hypot,atan2}=Math,clamp=(x,a,b)=>min(b,max(a,x));
+let seed=42;function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+const prog=gl.createProgram();
+function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(prog,s)}
+shader(gl.VERTEX_SHADER,`#version 300 es
+precision highp float;
+layout(location=0) in vec3 p;
+layout(location=1) in vec3 rgb;
+layout(location=2) in float part;
+layout(location=3) in vec4 pose;
+layout(location=4) in vec4 state;
+uniform vec3 eye,rt,up,fw;
+uniform float aspect,t;
+out vec3 color;
+mat2 rot(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
+void main(){
+ vec3 q=p;vec3 c=rgb;
+ if(part==1.||part==2.) q.z+=(part==1.?1.:-1.)*state.y*(.78-p.y);
+ if(part==3.){q.yz=rot(state.z)*vec2(q.y-1.32,q.z);q.y+=1.32;}
+ if(part==4.) q.z+=.19*sin(t*4.+pose.x+q.x*3.)*q.x;
+ if(part==5.) q.y+=.045*sin(p.x*1.4+t*2.)*cos(p.z);
+ if(part==6.) q*=state.y;
+ if(part>0. && part<5.)q.y+=abs(state.y)*.08;
+ if(part!=7.)q.yz=rot(-state.w)*q.yz;
+ q.xz=rot(-pose.w)*q.xz;
+ if(rgb.r<0.) c=(state.x<.5?vec3(.055,.43,.68):vec3(.84,.16,.062))*(-rgb.r);
+ vec3 w=q+pose.xyz;
+ vec3 v=w-eye;float d=dot(v,fw);
+ float fog=smoothstep(23.,310.,length(v));
+ color=mix(c,vec3(.87,.815,.699),fog*.96);
+ gl_Position=vec4(dot(v,rt)*1.85/aspect,dot(v,up)*1.85,d*1.0004-.2,d);
+}`);
+shader(gl.FRAGMENT_SHADER,`#version 300 es
+precision highp float;
+in vec3 color;out vec4 frag;
+void main(){frag=vec4(color,1.);}`);
+gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
+gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);
+const uniform=n=>gl.getUniformLocation(prog,n),u={};for(let n of ['eye','rt','up','fw','aspect','t'])u[n]=uniform(n);
+let verts=[];
+function tri(a,b,c,col,k=1,m=0){let r=col<0?-1:(col>>16)/255,g=(col>>8&255)/255,l=(col&255)/255;for(let p of [a,b,c])verts.push(...p,r*k,g*k,l*k,m)}
+function quad(a,b,c,d,col,k=1,m=0){tri(a,b,c,col,k,m);tri(c,d,a,col,k,m)}
+function box(x,y,z,w,h,d,c,m=0){
+ let p=Array.from({length:8},(_,i)=>[x+(i&1?.5:-.5)*w,y+(i&2?.5:-.5)*h,z+(i&4?.5:-.5)*d]);
+ for(let [a,b,e,f,k] of [[0,1,3,2,.78],[4,5,7,6,1],[0,4,6,2,1.08],[1,5,7,3,.68],[2,3,7,6,1.23],[0,1,5,4,.56]])quad(p[a],p[b],p[e],p[f],c,k,m)
+}
+function cone(x,y,z,r,h,c,n=7,m=0){let pt=i=>[x+r*sin(2*PI*i/n),y,z+r*cos(2*PI*i/n)];for(let i=0;i<n;i++)tri(pt(i),pt(i+1),[x,y+h,z],c,.86+.23*cos(2*PI*i/n+1),m)}
+function mesh(cap=1){
+ const vao=gl.createVertexArray(),count=verts.length/7,buf=gl.createBuffer(),data=new Float32Array(cap*8);
+ gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.STATIC_DRAW);verts=[];
+ for(let i=0;i<3;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,i===2?1:3,gl.FLOAT,false,28,12*i)}
+ gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,data.byteLength,gl.DYNAMIC_DRAW);
+ for(let i=3;i<5;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,4,gl.FLOAT,false,32,16*(i-3));gl.vertexAttribDivisor(i,1)}
+ return {n:0,add(x,y,z,a=0,s=0,m=0,k=0,f=0){let i=this.n++*8;data[i]=x;data[i+1]=y;data[i+2]=z;data[i+3]=a;data[i+4]=s;data[i+5]=m;data[i+6]=k;data[i+7]=f},
+ draw(){if(!this.n)return;gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferSubData(gl.ARRAY_BUFFER,0,data,0,this.n*8);gl.drawArraysInstanced(gl.TRIANGLES,0,count,this.n);tris+=count*this.n/3;calls++;this.n=0}}
+}
+const rock=0x94897a,wood=0x663f29,iron=0x8a969d,gold=0xf2bf61;
+function ground(x,z){let edge=max(0,abs(x)-62,abs(z)-66);return .25*sin(x*.11)*cos(z*.13)+edge*(.24+.13*cos(x*.056+z*.065)+.12*sin(z*.11)) -max(0,1-abs(x+72+sin(z*.05)*4)/8)*7}
+const pt=(x,z)=>[x,ground(x,z),z];
+for(let x=-225;x<225;x+=3)for(let z=-225;z<225;z+=3){
+ let c=abs(x+3*sin(z*.08))<3||abs(z)<2?0xae905f:abs(x)>105||abs(z)>108?0x697264:0x828947;
+ let k=.986+rand()*.028+.105*sin(x*.27)*sin(z*.18)+.023*sin(z*1.12);
+ let a=pt(x,z),b=pt(x+3,z),d=pt(x,z+3),e=pt(x+3,z+3);tri(a,b,d,c,k);tri(d,b,e,c,k*.98)
+}
+for(let z=-135;z<135;z++)quad([-84,-.55,z],[-60,-.55,z],[-60,-.55,z+1],[-84,-.55,z+1],0x50939c,.9+rand()*.3,5);
+for(let i=0;i<70;i++){let a=i*.62,r=140+rand()*69,h=35+rand()*76,x=r*sin(a),z=r*cos(a);cone(x,-3,z,47,h,0x6a7880);cone(x,h*.74-3,z,12.3,h*.26,0xe7e4d4)}
+for(let i=0;i<1150;i++){let x=rand()*270-135,z=rand()*270-135;if(abs(x)<70&&abs(z)<68||abs(x+72)<12||abs(x-35)<20&&abs(z+78)<22)continue;let y=ground(x,z),h=3+rand()*8;cone(x,y-.5,z,h*.26,h,0x294c38,5);cone(x,y+h*.35,z,h*.19,h*.86,0x40634a,5)}
+for(let i=0;i<28;i++){let x=-55+(i%7)*6,z=-72-floor(i/7)*7,y=ground(x,z);box(x,y,z,4,6,5,0xc4ac86);cone(x,y+3,z,4,3,0x92422b,4);box(x,y+1,z+2.51,1,2,.15,wood)}
+for(let i=0;i<6;i++){let x=7+i*10,z=-76,y=ground(x,z);box(x,y,z,10,14,4,rock);for(let j=0;j<5;j++)box(x-4+j*2,y+7,z,1,2,4,rock);if(i%2===0||i===5){box(x,y+4,z,7,19,7,rock);cone(x,y+13,z,6,8,0x544854,4);box(x,y+10,z+3.55,.8,2,.1,0x353239)}}
+for(let i=0;i<10500;i++){let x=rand()*130-65,z=rand()*136-68;if(abs(z)<2||abs(x)<3)continue;let y=ground(x,z);tri([x,y,z],[x+.12,y+.11+rand()*.23,z+.1],[x+.18,y,z],rand()<.6?0xcbb558:0x636e35)}
+const world=mesh();
+function infantry(low){
+ box(0,1.06,0,.54,.75,.34,-1);box(0,1.6,0,.36,.35,.36,iron);
+ if(!low){cone(0,1.76,0,.27,.16,iron,8);box(0,1.56,.19,.32,.1,.04,0x261f1b);box(0,1.57,.22,.042,.25,.035,gold);box(0,.96,0,.56,.12,.38,wood);box(0,1.37,0,.76,.14,.38,iron);box(0,1.09,-.23,.58,.69,.12,-1);box(0,1.1,-.3,.08,.44,.03,gold)}
+ for(let side of [-1,1])box(.155*side,.41,0,.205,.79,.26,0x38312a,side<0?1:2);
+ box(-.32,1.05,.37,.59,.81,.11,gold);box(-.32,1.05,.44,.51,.72,.05,-1);
+ if(!low){box(-.32,1.05,.48,.055,.72,.02,gold);box(-.32,1.11,.485,.51,.056,.02,gold);box(.37,1.24,.11,.19,.2,.36,iron,3)}
+ box(.43,1.63,.23,.052,2.62,.052,wood,3);cone(.43,2.93,.23,.09,.31,iron,4,3);
+ return mesh(4096)
+}
+const near=infantry(false),far=infantry(true);
+box(0,2,0,.069,4,.069,wood);cone(0,4,0,.14,.4,gold);
+for(let i=0;i<7;i++){let x=i*.24;quad([x,4,0],[x+.24,4,0],[x+.24,2.96,0],[x,2.96,0],i===1||i===6?gold:-1,1,4)}
+const flags=mesh(4096);
+quad([-.38,.04,-.34],[.38,.04,-.34],[1.12,.04,.83],[.43,.04,.83],0x535333,1,7);
+const shadows=mesh(4096);
+box(0,0,0,.09,.09,.09,0xffda79,6);const sparks=mesh(3000);
+let army=[],fx=[],counts,step,hits,falls,running=false,end='',speed=1,tris=0,calls=0,acc=0,rows=[],focus;
+const dt=1/60,grid=new Int32Array(128*128),next=new Int32Array(4096);
+let yaw,pitch,dist,tx,tz,mode=0;
+function camera(m){
+ mode=m;tx=tz=0;yaw=[.94,1.48,2.84,0][m];pitch=[.65,.32,.44,1.46][m];dist=[max(40,Math.sqrt(army.length)*2.27),21,8,max(70,Math.sqrt(army.length)*1.94)][m];
+ $('cam').textContent='Cámara · '+['General','Frente','Soldado','Táctica'][mode]
+}
+function reset(){
+ seed=17;army=[];fx=[];step=hits=falls=acc=0;end='';running=false;speed=1;$('speed').textContent='1×';rows=[];statsReset();
+ let n=+$('size').value/2,cols=n<=128?16:n<=512?32:n<=1024?48:64;
+ for(let side=0;side<2;side++)for(let i=0;i<n;i++){
+  let row=floor(i/cols),col=i%cols,x=(col-(cols-1)/2)*1.43+(floor(col/8)-floor(cols/16)+.5)*1.1,dir=side?-1:1;
+  army.push({x,home:x,z:-dir*(9+row*1.39),dir,side,ang:side?PI:0,vx:0,vz:0,hp:4,cd:rand()*.55,walk:rand()*6,pace:2.8+rand()*.4,attack:0,down:0,fall:0,move:0,flag:row%8===3&&col%8===3,flash:0})
+ }
+ focus=army[floor(cols/2)];counts=[n,n];camera(0);$('go').textContent='Iniciar batalla';$('status').textContent='Despliegue · '+army.length.toLocaleString('es-CL')+' soldados';$('stats').textContent='Esperando cuadros';hud()
+}
+function hud(){
+ $('blue').textContent=counts[0];$('red').textContent=counts[1];$('ratio').style.width=100*counts[0]/max(1,counts[0]+counts[1])+'%';
+ $('clock').textContent=[floor(step/3600),floor(step/60)%60].map(x=>String(x).padStart(2,'0')).join(':')
+}
+function toggle(){if(end)reset();running=!running;statsReset();$('go').textContent=running?'Pausar':'Continuar';$('status').textContent=running?'':'En pausa'}
+function cell(a){return (floor(a.z/3)+64)*128+floor(a.x/3)+64}
+function tick(){
+ step++;grid.fill(-1);
+ let sx=[0,0],sz=[0,0];
+ for(let i=0;i<army.length;i++){let a=army[i];if(a.hp<=0){a.fall=min(1.56,a.fall+.085);continue}
+ let c=cell(a);next[i]=grid[c];grid[c]=i;sx[a.side]+=a.x;sz[a.side]+=a.z}
+ for(let s=0;s<2;s++){sx[s]/=max(1,counts[s]);sz[s]/=max(1,counts[s])}
+ for(let i=0;i<army.length;i++){
+ let a=army[i];if(a.hp<=0)continue;
+ a.cd-=dt;a.attack=max(0,a.attack-dt);a.down=max(0,a.down-dt);a.flash=max(0,a.flash-dt);
+ a.fall=clamp(a.fall+(a.down>0?.09:-.055),0,1.37);
+ let c=cell(a),best=8.9,target=null,px=0,pz=0;
+ for(let row=c-128;row<=c+128;row+=128)for(let id=row-1;id<=row+1;id++)for(let j=grid[id];j>=0;j=next[j]){
+  if(i===j)continue;let b=army[j];if(b.hp<=0)continue;
+  let dx=b.x-a.x,dz=b.z-a.z,d2=dx*dx+dz*dz;
+  if(d2<1.12){let d=sqrt(d2)||.001,f=(1.06-d)*8/d;px-=dx*f;pz-=dz*f}
+  if(a.side!==b.side&&d2<best){best=d2;target=b}
+ }
+ let foe=1-a.side,dx=target?target.x-a.x:(step<200?a.home:sx[foe])-a.x,dz=target?target.z-a.z:(step<200?a.dir*10:sz[foe])-a.z;
+ let d=hypot(dx,dz)||.01;dx/=d;dz/=d;
+ if(a.down===0)a.ang=atan2(dx,dz);
+ let pace=a.down?0:target?clamp((d-1.32)*3,0,a.pace):a.pace;
+ if(target&&d<1.86&&a.cd<=0&&!a.down){
+  a.attack=.34;a.cd=.68+rand()*.59;
+  let b=target,heavy=rand()<.22;hits++;b.hp--;b.flash=.14;
+  if(heavy&&!b.down&&b.hp>0){b.down=.48;falls++}
+  let impulse=heavy?5.3:1.6;b.vx+=dx*impulse;b.vz+=dz*impulse;
+  if(!b.hp)counts[b.side]--;
+  if(fx.length<2996)for(let k=0;k<4;k++)fx.push({x:b.x,z:b.z,y:ground(b.x,b.z)+1.28,vx:rand()*5-2.5,vz:rand()*5-2.5,vy:rand()*3,life:.32})
+ }
+ a.move=pace;a.walk+=dt*pace*3.7;
+ a.x=clamp(a.x+(dx*pace+px+a.vx)*dt,-61,61);a.z=clamp(a.z+(dz*pace+pz+a.vz)*dt,-62,62);a.vx*=.91;a.vz*=.91
+ }
+ for(let i=fx.length-1;i>=0;i--){let p=fx[i];p.life-=dt;p.y+=p.vy*dt;p.vy-=dt*15;p.x+=p.vx*dt;p.z+=p.vz*dt;if(p.life<0){fx[i]=fx[fx.length-1];fx.pop()}}
+ if(step===7200||!counts[0]||!counts[1]){running=false;end=counts[0]===counts[1]?'Empate':'Victoria de '+(counts[0]>counts[1]?'Fiordo':'Brasa');$('status').textContent=end;$('go').textContent='Repetir'}
+}
+let keys={},drag=null;
+function resize(){let q=+$('quality').value;canvas.width=Math.round(innerWidth*q);canvas.height=Math.round(innerHeight*q);gl.viewport(0,0,canvas.width,canvas.height)}
+function draw(delta){
+ if(mode===2){if(focus.hp<=0)focus=army.find(a=>a.hp>0)||focus;tx=focus.x;tz=focus.z}
+ let forward=(+!!keys.w)-(+!!keys.s),side=(+!!keys.d)-(+!!keys.a),v=delta*max(5,dist*.6);
+ tx=clamp(tx+v*(side*cos(yaw)-forward*sin(yaw)),-62,62);tz=clamp(tz-v*(side*sin(yaw)+forward*cos(yaw)),-64,64);
+ let x=tx+dist*sin(yaw)*cos(pitch),z=tz+dist*cos(yaw)*cos(pitch),y=max(ground(x,z)+1.5,ground(tx,tz)+1.1+dist*sin(pitch));
+ gl.uniform3f(u.eye,x,y,z);gl.uniform3f(u.rt,cos(yaw),0,-sin(yaw));gl.uniform3f(u.fw,-sin(yaw)*cos(pitch),-sin(pitch),-cos(yaw)*cos(pitch));gl.uniform3f(u.up,-sin(yaw)*sin(pitch),cos(pitch),-cos(yaw)*sin(pitch));gl.uniform1f(u.aspect,canvas.width/canvas.height);gl.uniform1f(u.t,step*dt);
+ gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);calls=tris=0;
+ world.add(0,0,0);world.draw();
+ for(let a of army){
+ let h=ground(a.x,a.z),close=(a.x-x)**2+(a.z-z)**2+y*y<1700;
+ let swing=a.attack?1.52*sin(PI*a.attack/.34):.23;
+ let stride=a.hp?sin(a.walk)*a.move*.15:0;
+ (close?near:far).add(a.x,h+.04,a.z,a.ang,a.side,stride,swing,a.fall);
+ if(a.flag&&a.hp&&!a.down)flags.add(a.x,h,a.z,0,a.side);
+ if(a.hp)shadows.add(a.x,h,a.z)
+ }
+ for(let p of fx)sparks.add(p.x,p.y,p.z,0,0,p.life*4);
+ shadows.draw();near.draw();far.draw();flags.draw();sparks.draw()
+}
+let last=performance.now(),ms=[],elapsed=0,cpu=0;
+function statsReset(){ms=[];elapsed=cpu=0}
+function frame(now){
+ let delta=max(0,(now-last)/1000);last=now;
+ let start=performance.now();
+ if(running){acc=min(.2,acc+min(delta,.2)*speed);while(acc>=dt&&running){tick();acc-=dt}}
+ cpu+=performance.now()-start;draw(min(.1,delta));hud();
+ if(delta>0){ms.push(delta*1000);elapsed+=delta}
+ if(elapsed>=1){
+ ms.sort((a,b)=>a-b);let fps=(ms.length/elapsed).toFixed(1),p95=ms[Math.ceil(ms.length*.95)-1].toFixed(1),cost=(cpu/ms.length).toFixed(2);
+ $('stats').textContent=fps+' FPS   P95 '+p95+' ms\nSim. '+cost+' ms/cuadro\n'+canvas.width+' × '+canvas.height+' px\n'+calls+' envíos · '+Math.round(tris/1000)+'k tri\n'+hits+' impactos\n'+falls+' derribos';
+ if(running||(end&&(!rows.length||step!==rows[rows.length-1][0])))rows.push([step,army.length,counts[0],counts[1],speed,mode,canvas.width,canvas.height,fps,p95,cost,tris,calls,hits,falls]);
+ statsReset()
+ }
+ requestAnimationFrame(frame)
+}
+$('go').onclick=toggle;$('reset').onclick=reset;$('size').onchange=()=>{reset();$('size').blur()};$('quality').onchange=()=>{resize();statsReset();$('quality').blur()};
+$('speed').onclick=()=>{speed=speed===1?2:speed===2?.25:speed===.25?.5:1;$('speed').textContent=speed+'×';statsReset()};
+$('cam').onclick=()=>camera((mode+1)%4);$('info').onclick=()=>$('stats').hidden=!$('stats').hidden;
+$('help').onclick=()=>{if(running)toggle();$('guide').showModal()};$('close').onclick=()=>$('guide').close();
+$('save').onclick=()=>{if(!rows.length){$('status').textContent='Inicia y deja correr al menos un segundo';return}
+ let link=document.createElement('a');link.download='VADO-'+army.length+'-'+step+'.csv';link.href=URL.createObjectURL(new Blob(['tick,total,fiordo,brasa,velocidad,camara,ancho,alto,fps,p95_ms,sim_ms_cuadro,triangulos,envios,impactos,derribos\n'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)};
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};
+canvas.onpointermove=e=>{if(drag){yaw-=(e.clientX-drag[0])*.006;pitch=clamp(pitch+(e.clientY-drag[1])*.005,.035,1.55);drag=[e.clientX,e.clientY]}};
+canvas.onlostpointercapture=()=>drag=null;
+canvas.onwheel=e=>{e.preventDefault();dist=clamp(dist*Math.exp(e.deltaY*.001),3,190)};
+onkeydown=e=>{if(e.ctrlKey||e.metaKey||e.altKey||$('guide').open||e.target.tagName==='SELECT')return;let k=e.key.toLowerCase();keys[k]=true;if(e.repeat)return;
+ if(k===' '){e.preventDefault();toggle()}if(k==='r')reset();if(k==='c')$('cam').click();if(k==='h')$('help').click();if(k==='f')document.querySelectorAll('header,section,aside,footer,#status').forEach(a=>a.style.visibility=a.style.visibility?'':'hidden')};
+onkeyup=e=>keys[e.key.toLowerCase()]=false;onblur=()=>{keys={};drag=null};
+document.onvisibilitychange=()=>{if(document.hidden&&running)toggle();last=performance.now()};
+onresize=resize;resize();reset();requestAnimationFrame(frame);
+</script></html>
